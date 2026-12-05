@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 import logging
+import re
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
@@ -39,8 +40,8 @@ class TestLoan(LoanCommon):
         loan = self.create_loan("fixed-annuity", 4000, 1, 10, loan_type="loan")
         with self.assertRaisesRegex(
             ValidationError,
-            r"The current journal Debts type: purchase \(company My Company\) "
-            r"is not allowed for this type loan",
+            rf"The current journal Debts type: purchase \(company "
+            rf"{re.escape(self.company.name)}\) is not allowed for this type loan",
         ):
             loan.journal_id = self.journal
 
@@ -530,10 +531,11 @@ class TestLoan(LoanCommon):
         loan = self.create_loan("fixed-annuity", 500000, 1, 60)
         eur_currency = self.env.ref("base.EUR")
         usd_currency = self.env.ref("base.USD")
-        eur_currency.active = True
+        # Activating a currency and changing the company currency is admin work
+        eur_currency.sudo().active = True
         loan.journal_id.currency_id = eur_currency
         loan.currency_id = eur_currency
-        loan.company_id.currency_id = usd_currency
+        loan.company_id.sudo().currency_id = usd_currency
         self.assertEqual(loan.currency_id, loan.journal_id.currency_id)
         loan.compute_lines()
         for line in loan.line_ids:
@@ -563,8 +565,8 @@ class TestLoan(LoanCommon):
 
     @freeze_time("2025-01-01")
     def test_force_posted(self):
-        self.env["ir.config_parameter"].set_param(
-            "account_loan.auto_post_loan_moves_at_date", "false"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "account_loan.auto_post_loan_moves_at_date", False
         )
         loan = self.create_loan("fixed-annuity", 30000, 1, 36, compute_lines=False)
         loan.start_date = "2025-02-01"
@@ -581,8 +583,8 @@ class TestLoan(LoanCommon):
 
     @freeze_time("2025-01-01")
     def test_auto_poste(self):
-        self.env["ir.config_parameter"].set_param(
-            "account_loan.auto_post_loan_moves_at_date", "true"
+        self.env["ir.config_parameter"].sudo().set_bool(
+            "account_loan.auto_post_loan_moves_at_date", True
         )
         loan = self.create_loan("fixed-annuity", 30000, 1, 36, compute_lines=False)
         loan.start_date = "2025-02-01"

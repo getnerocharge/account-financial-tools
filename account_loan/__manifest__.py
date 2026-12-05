@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 {
     "name": "Account Loan management",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "author": "Creu Blanca,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/account-financial-tools",
     "license": "AGPL-3",
@@ -11,8 +11,7 @@
     "data": [
         "wizards/account_loan_increase_amount.xml",
         "data/ir_sequence_data.xml",
-        "security/ir.model.access.csv",
-        "security/account_loan_security.xml",
+        "security/ir.access.csv",
         "wizards/account_loan_pay_amount_view.xml",
         "wizards/account_loan_post_view.xml",
         "views/account_loan_view.xml",
